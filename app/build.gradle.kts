@@ -5,7 +5,7 @@ plugins {
     id("io.spring.dependency-management") version "1.1.7"
 }
 
-group = "dev.sequel.demo"
+group = "com.sequel.demo"
 version = "0.1.0-SNAPSHOT"
 
 val mortarVersion = "0.1.0-alpha.1"

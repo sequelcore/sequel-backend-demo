@@ -1,5 +1,7 @@
 .gradle/
 build/
+app/bin/
+.kiln/
 out/
 target/
 .idea/

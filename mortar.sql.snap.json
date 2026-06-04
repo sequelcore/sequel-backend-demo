@@ -2,39 +2,39 @@
   "format": "mortar-sql-snapshot-v1",
   "snapshots": [
     {
-      "name": "dev.sequel.demo.backend.clients.postgres.Client.findAll",
-      "sql": "select c.id, c.name, c.active from clients c",
+      "name": "com.sequel.demo.registry.infrastructure.persistence.entities.BlockRow.findAll",
+      "sql": "select b.id, b.name, b.active from sequel_blocks b",
       "parameters": [],
       "metadata": {
         "tables": [
-          "clients"
+          "sequel_blocks"
         ],
         "columns": [
-          "clients.id",
-          "clients.name",
-          "clients.active"
+          "sequel_blocks.id",
+          "sequel_blocks.name",
+          "sequel_blocks.active"
         ],
         "joins": []
       }
     },
     {
-      "name": "dev.sequel.demo.backend.clients.postgres.Client.findById",
-      "sql": "select c.id, c.name, c.active from clients c where c.id = ?",
+      "name": "com.sequel.demo.registry.infrastructure.persistence.entities.BlockRow.findById",
+      "sql": "select b.id, b.name, b.active from sequel_blocks b where b.id = ?",
       "parameters": [
         {
           "position": 1,
           "java_type": "java.lang.Long",
-          "value": "7"
+          "value": "1"
         }
       ],
       "metadata": {
         "tables": [
-          "clients"
+          "sequel_blocks"
         ],
         "columns": [
-          "clients.id",
-          "clients.name",
-          "clients.active"
+          "sequel_blocks.id",
+          "sequel_blocks.name",
+          "sequel_blocks.active"
         ],
         "joins": []
       }

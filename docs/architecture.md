@@ -1,28 +1,91 @@
 # Architecture
 
-Sequel Backend Demo uses a small Clean Architecture shape:
+Sequel Backend Demo is a small modular monolith with one bounded context:
+`registry`. It is intentionally small, but it uses the same package boundaries
+expected in larger Sequel product backends.
 
-- application-facing client ports live in `dev.sequel.demo.backend.clients`;
-- HTTP request handling lives in `dev.sequel.demo.backend.clients.http`;
-- PostgreSQL and Mortar usage live in
-  `dev.sequel.demo.backend.clients.postgres`;
-- Mortar JDBC wiring is explicit in the PostgreSQL adapter package;
-- tests assert SQL at the adapter boundary;
-- Testcontainers proves the adapter and HTTP surface against PostgreSQL 16;
-- Docker Compose runs the public demo with PostgreSQL and seeded data.
+## Bounded Context
 
-The HTTP adapter demonstrates every current Mortar-backed repository shape in
-the demo:
+The registry owns public Sequel ecosystem components.
 
-- generated `findById`;
+| Concept | Name |
+| --- | --- |
+| Context | `registry` |
+| Aggregate | `Block` |
+| Table | `sequel_blocks` |
+| API | `/api/v1/blocks` |
+
+Seed data includes Mortar and Vigil as registry rows. Mortar is the only Sequel
+library used by runtime code.
+
+## Package Structure
+
+```text
+com.sequel.demo.registry/
+├── domain/
+│   ├── entities/          # Pure domain model
+│   ├── valueobjects/      # Immutable validation types
+│   └── repositories/      # Interfaces only
+├── application/
+│   ├── dto/               # Application commands and responses
+│   └── services/          # Use cases
+├── infrastructure/
+│   └── persistence/
+│       ├── configuration/ # Mortar JDBC wiring
+│       ├── entities/      # Mortar table models
+│       └── repositories/  # Mortar adapters
+└── presentation/          # REST controller and HTTP request DTOs
+```
+
+`shared.presentation` contains reusable HTTP error response handling.
+
+## Dependency Rules
+
+- Domain imports only Java and domain-owned types.
+- Domain repository interfaces live in `registry.domain.repositories`.
+- Application services depend on domain repositories, entities, and value
+  objects.
+- Presentation depends on application services and DTOs.
+- Infrastructure depends inward on domain contracts.
+- Mortar, JDBC, SQL table metadata, and generated `Q*` metamodels are kept under
+  `registry.infrastructure.persistence`.
+
+## Mortar Capabilities
+
+`MortarBlockRepository` preserves every behavior demonstrated by the original
+demo:
+
 - generated `findAll`;
-- DSL predicate read;
+- generated `findById`;
+- DSL predicate/projection read for active blocks;
 - scalar `count`;
 - scalar `exists`;
 - `INSERT ... RETURNING`;
 - row-count `UPDATE`;
 - row-count `DELETE`.
 
-Mortar is intentionally the only Sequel library used in the first version.
-Future Vigil integration should be added only after the Mortar demo remains
-clear, tested, and easy to inspect.
+SQL assertions live in
+`MortarBlockRepositorySqlTest`, which is the adapter boundary. Application and
+presentation tests assert behavior without importing Mortar.
+
+## HTTP API
+
+```text
+GET    /api/v1/blocks
+GET    /api/v1/blocks/{id}
+GET    /api/v1/blocks/{id}/active
+GET    /api/v1/blocks/active/count
+GET    /api/v1/blocks/{id}/active/exists
+POST   /api/v1/blocks
+PATCH  /api/v1/blocks/{id}/deactivate
+DELETE /api/v1/blocks/{id}
+```
+
+Request DTOs stay in presentation. Response DTOs stay in application. Domain
+entities are never serialized directly by controllers.
+
+## Runtime
+
+Docker Compose starts PostgreSQL 16 and the Spring Boot app. `schema.sql` creates
+`sequel_blocks`, and `data.sql` seeds Mortar and Vigil. Testcontainers verifies
+the same PostgreSQL behavior in integration tests.
