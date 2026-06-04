@@ -1,0 +1,9 @@
+.git/
+.gradle/
+app/build/
+build/
+out/
+target/
+*.log
+*.tmp
+*.class

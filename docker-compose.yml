@@ -1,0 +1,29 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: sequel_demo
+      POSTGRES_USER: sequel
+      POSTGRES_PASSWORD: sequel
+    ports:
+      - "${SEQUEL_BACKEND_DEMO_POSTGRES_PORT:-54328}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sequel -d sequel_demo"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  backend:
+    build:
+      context: .
+    image: sequel-backend-demo:local
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/sequel_demo
+      SPRING_DATASOURCE_USERNAME: sequel
+      SPRING_DATASOURCE_PASSWORD: sequel
+      MORTAR_DIALECT: postgres
+    ports:
+      - "${SEQUEL_BACKEND_DEMO_PORT:-8080}:8080"

@@ -19,6 +19,7 @@ java {
 dependencies {
     implementation("io.github.sequelcore:mortar-spring-boot-starter:$mortarVersion")
     implementation("org.springframework.boot:spring-boot-starter-jdbc")
+    implementation("org.springframework.boot:spring-boot-starter-web")
 
     compileOnly("io.github.sequelcore:mortar-processor:$mortarVersion")
     annotationProcessor("io.github.sequelcore:mortar-processor:$mortarVersion")

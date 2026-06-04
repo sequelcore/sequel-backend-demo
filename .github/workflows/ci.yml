@@ -28,3 +28,7 @@ jobs:
           gradle-version: wrapper
       - name: Check
         run: ./gradlew check --no-daemon
+      - name: Validate Docker Compose
+        run: docker compose config
+      - name: Build Docker image
+        run: docker build --tag sequel-backend-demo:ci .
