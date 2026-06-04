@@ -46,6 +46,10 @@ The build compiles the application, runs the Mortar annotation processor,
 generates `Q*` metamodels, verifies SQL rendering, and runs a PostgreSQL
 integration test.
 
+The repository also includes `mortar.sql.snap.json` for the generated
+`findById` and `findAll` read facades so the Mortar VS Code extension has
+snapshot evidence available after the first build.
+
 ## What To Inspect
 
 Start with:

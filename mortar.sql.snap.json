@@ -1,0 +1,43 @@
+{
+  "format": "mortar-sql-snapshot-v1",
+  "snapshots": [
+    {
+      "name": "dev.sequel.demo.backend.clients.postgres.Client.findAll",
+      "sql": "select c.id, c.name, c.active from clients c",
+      "parameters": [],
+      "metadata": {
+        "tables": [
+          "clients"
+        ],
+        "columns": [
+          "clients.id",
+          "clients.name",
+          "clients.active"
+        ],
+        "joins": []
+      }
+    },
+    {
+      "name": "dev.sequel.demo.backend.clients.postgres.Client.findById",
+      "sql": "select c.id, c.name, c.active from clients c where c.id = ?",
+      "parameters": [
+        {
+          "position": 1,
+          "java_type": "java.lang.Long",
+          "value": "7"
+        }
+      ],
+      "metadata": {
+        "tables": [
+          "clients"
+        ],
+        "columns": [
+          "clients.id",
+          "clients.name",
+          "clients.active"
+        ],
+        "joins": []
+      }
+    }
+  ]
+}

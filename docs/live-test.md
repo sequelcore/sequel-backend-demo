@@ -9,6 +9,10 @@ code --install-extension sequelcore.mortar-vscode --pre-release
 gradlew.bat check --no-daemon
 ```
 
+The build creates Mortar metadata under `app/build/classes/java/main/META-INF`.
+The repository root includes `mortar.sql.snap.json`, which gives the VS Code
+extension SQL evidence for generated `findById` and `findAll` calls.
+
 Open the repository in VS Code:
 
 ```bash
