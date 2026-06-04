@@ -81,8 +81,10 @@ PATCH  /api/v1/blocks/{id}/deactivate
 DELETE /api/v1/blocks/{id}
 ```
 
-Request DTOs stay in presentation. Response DTOs stay in application. Domain
-entities are never serialized directly by controllers.
+Request DTOs stay in presentation. Response DTOs stay in application. `Block`
+responses expose `id`, `name`, and `active` so public reads show the same state
+used by filters, scalar reads, and mutations. Domain entities are never
+serialized directly by controllers.
 
 ## Runtime
 

@@ -60,18 +60,22 @@ final class BlockControllerIntegrationTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$[0].id").value(1))
             .andExpect(jsonPath("$[0].name").value("Mortar"))
+            .andExpect(jsonPath("$[0].active").value(true))
             .andExpect(jsonPath("$[1].id").value(2))
-            .andExpect(jsonPath("$[1].name").value("Vigil"));
+            .andExpect(jsonPath("$[1].name").value("Vigil"))
+            .andExpect(jsonPath("$[1].active").value(false));
 
         mockMvc.perform(get("/api/v1/blocks/1"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.id").value(1))
-            .andExpect(jsonPath("$.name").value("Mortar"));
+            .andExpect(jsonPath("$.name").value("Mortar"))
+            .andExpect(jsonPath("$.active").value(true));
 
         mockMvc.perform(get("/api/v1/blocks/1/active"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.id").value(1))
-            .andExpect(jsonPath("$.name").value("Mortar"));
+            .andExpect(jsonPath("$.name").value("Mortar"))
+            .andExpect(jsonPath("$.active").value(true));
 
         mockMvc.perform(get("/api/v1/blocks/active/count"))
             .andExpect(status().isOk())
@@ -97,12 +101,14 @@ final class BlockControllerIntegrationTest {
             .andExpect(status().isCreated())
             .andExpect(header().string("Location", "/api/v1/blocks/3"))
             .andExpect(jsonPath("$.id").value(3))
-            .andExpect(jsonPath("$.name").value("Anvil"));
+            .andExpect(jsonPath("$.name").value("Anvil"))
+            .andExpect(jsonPath("$.active").value(true));
 
         mockMvc.perform(get("/api/v1/blocks/3"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.id").value(3))
-            .andExpect(jsonPath("$.name").value("Anvil"));
+            .andExpect(jsonPath("$.name").value("Anvil"))
+            .andExpect(jsonPath("$.active").value(true));
 
         mockMvc.perform(get("/api/v1/blocks/active/count"))
             .andExpect(status().isOk())

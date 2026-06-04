@@ -47,6 +47,9 @@ docker compose up --build
 The backend is available at `http://localhost:8080`. PostgreSQL is exposed on
 `localhost:54328` by default.
 
+Block responses include `id`, `name`, and `active` so read endpoints expose the
+same lifecycle state used by active filters, scalar reads, and mutations.
+
 Useful calls:
 
 ```bash

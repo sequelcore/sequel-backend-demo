@@ -18,16 +18,16 @@ final class BlockServiceTest {
         RecordingBlockGateway gateway = new RecordingBlockGateway();
         BlockService service = new BlockService(gateway, gateway);
 
-        assertThat(service.findById(1L)).contains(new BlockResponse(1L, "Mortar"));
+        assertThat(service.findById(1L)).contains(new BlockResponse(1L, "Mortar", true));
         assertThat(service.findAll()).containsExactly(
-            new BlockResponse(1L, "Mortar"),
-            new BlockResponse(2L, "Vigil")
+            new BlockResponse(1L, "Mortar", true),
+            new BlockResponse(2L, "Vigil", false)
         );
-        assertThat(service.findActiveById(1L)).contains(new BlockResponse(1L, "Mortar"));
+        assertThat(service.findActiveById(1L)).contains(new BlockResponse(1L, "Mortar", true));
         assertThat(service.countActive()).isEqualTo(1L);
         assertThat(service.existsActive(1L)).isTrue();
         assertThat(service.create(new CreateBlockCommand(3L, " Anvil ", true)))
-            .contains(new BlockResponse(3L, "Anvil"));
+            .contains(new BlockResponse(3L, "Anvil", true));
         assertThat(service.deactivate(1L)).isTrue();
         assertThat(service.delete(1L)).isTrue();
         assertThat(gateway.lastSaved()).contains(Block.register(3L, "Anvil", true));

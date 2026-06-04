@@ -56,6 +56,6 @@ public final class BlockService {
     }
 
     private static BlockResponse toResponse(Block block) {
-        return new BlockResponse(block.id().value(), block.name().value());
+        return new BlockResponse(block.id().value(), block.name().value(), block.active());
     }
 }
