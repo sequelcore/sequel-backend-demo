@@ -15,3 +15,4 @@ dependencyResolutionManagement {
 rootProject.name = "sequel-backend-demo"
 
 include("app")
+include("payments")

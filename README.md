@@ -5,8 +5,9 @@ Sequel projects. It shows a small, production-shaped Spring Boot service using
 DDD, Clean Architecture, PostgreSQL, Docker, Testcontainers, and Mortar.
 
 The demo domain is the Sequel ecosystem registry. A `Block` is a public Sequel
-component such as Mortar or Vigil. Mortar is the only Sequel library used by the
-application; Vigil appears only as seed data.
+component such as Mortar or Vigil. Mortar is the published Sequel library used
+by the registry. The local payments module provides the experimental pilot;
+Vigil appears only as seed data.
 
 ## Scope
 
@@ -23,6 +24,70 @@ application; Vigil appears only as seed data.
 
 Vigil and other Sequel libraries are intentionally out of scope until this demo
 has a clear authentication slice.
+
+## Embedded Payments Pilot
+
+The local [payments module](payments/README.md) is a Java dependency consumed by
+`app`. Its contract is provider-neutral, with an official Stripe SDK adapter
+and PostgreSQL reference/event/effect persistence. The application owns its
+price, authorized identity and fulfillment rules.
+
+Inspect `app/src/main/java/com/sequel/demo/payments/application/services/CheckoutService.java`
+for the programmatic consumer. The pilot creates one-time hosted Checkout,
+registers the session even when PaymentIntent is not available yet, verifies
+webhooks and links the resulting PaymentIntent atomically before fulfillment.
+The same injected StripeClient can be used directly for uncovered capabilities.
+
+Run the consumer and quality gates:
+
+```bash
+gradlew.bat :app:test --tests "*PaymentRecoveryIntegrationTest"
+gradlew.bat check --no-daemon
+```
+
+On Linux/macOS, use `./gradlew`. Docker must be running. Tests use PostgreSQL 16,
+synthetic signed events and a local HTTP server for real SDK request handling;
+no Stripe account or real payment is required. The public application still
+serves the registry API. No unauthenticated Checkout endpoint or scheduler is
+registered; programmatic callers must supply authorized identity.
+
+`check` enforces explicit imports, compiler warnings as errors, independent
+application/module coverage thresholds of 80%, and source dependency guards
+for the neutral payment contract/use cases. The module gate includes execution
+from its unit tests and the actual demo consumer. Recovery tests run the module
+implementation, not a duplicate persistence fixture.
+
+The module is experimental and unpublished. Fresh-schema bootstrap, synchronous
+short effect delivery, unresolved-event handling and provider retry limits are
+described in [its contract](payments/README.md). Production migrations, a bounded
+remote worker, missed-event reconciliation and a second provider remain open.
+
+The [Proposed system design](docs/payments-system-design.md) and
+[ADR 0001](docs/decisions/0001-embedded-monetary-capabilities.md) evaluate
+external coordination and internal receipt/custody as separate capabilities.
+They describe required behavior beyond this Checkout implementation.
+
+## Internal Cash Evaluation
+
+The [cash evaluation](docs/cash-evaluation.md) exercises an application-owned
+receipt, partial debt allocation, partial custody handoff and refund from the
+current drawer. It uses a pinned pgledger SQL snapshot in the same PostgreSQL
+transaction, independently from the external payments module. Replays, conflicts,
+concurrency, tenant/currency scope and rollback are integration-tested.
+
+Cash facts are independent from product credit allocation. The evaluation also
+proves non-credit sale collection and sale refund without debt, plus shared
+JPA/JDBC commit and rollback using representative product entities.
+
+```bash
+gradlew.bat :app:test --tests "*CashCollectionIntegrationTest" --no-daemon
+gradlew.bat :app:test --tests "*CashJpaCompositionIntegrationTest" --no-daemon
+```
+
+This is a programmatic evaluation, with no public cash endpoint or automatic
+cash schema bootstrap. Product authorization, settlement policy and production
+migration/recovery gates remain required. Dependency licenses are retained with
+the snapshot and identified in [NOTICE](NOTICE).
 
 ## Install Tooling
 

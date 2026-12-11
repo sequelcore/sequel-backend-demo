@@ -17,6 +17,7 @@ java {
 }
 
 dependencies {
+    implementation(project(":payments"))
     implementation("io.github.sequelcore:mortar-spring-boot-starter:$mortarVersion")
     implementation("org.springframework.boot:spring-boot-starter-jdbc")
     implementation("org.springframework.boot:spring-boot-starter-web")
@@ -27,8 +28,15 @@ dependencies {
 
     testImplementation("io.github.sequelcore:mortar-testkit:$mortarVersion")
     testImplementation("org.springframework.boot:spring-boot-starter-test")
+    // Exercise a consuming product's JPA transaction with the JDBC monetary adapter.
+    testImplementation("org.springframework:spring-orm")
+    testImplementation("org.hibernate.orm:hibernate-core")
     testImplementation("org.testcontainers:junit-jupiter")
     testImplementation("org.testcontainers:postgresql")
+    testImplementation("org.postgresql:postgresql")
+    testImplementation("com.stripe:stripe-java:34.0.0")
+    // Stripe model annotations must be present at compile time under -Werror.
+    testImplementation("com.google.code.gson:gson")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 

@@ -6,6 +6,7 @@ COPY gradlew gradlew
 COPY settings.gradle.kts settings.gradle.kts
 COPY build.gradle.kts build.gradle.kts
 COPY app app
+COPY payments payments
 RUN chmod +x ./gradlew && ./gradlew :app:bootJar --no-daemon
 
 FROM eclipse-temurin:21-jre

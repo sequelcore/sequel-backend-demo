@@ -1,10 +1,15 @@
 # Architecture
 
-Sequel Backend Demo is a small modular monolith with one bounded context:
-`registry`. It is intentionally small, but it uses the same package boundaries
-expected in larger Sequel product backends.
+Sequel Backend Demo is a small modular monolith. Its HTTP domain is `registry`;
+the programmatic cash evaluation is a separate consumer context. It uses the
+same package boundaries expected in larger Sequel product backends.
 
 ## Bounded Context
+
+The [internal cash evaluation](cash-evaluation.md) is a separate, programmatic
+consumer context under `com.sequel.demo.cash`. It owns demo debt allocation and
+transaction composition; pgledger supplies custody transfers in that transaction.
+It does not extend the Checkout coordinator or introduce another runtime service.
 
 The registry owns public Sequel ecosystem components.
 
@@ -15,8 +20,9 @@ The registry owns public Sequel ecosystem components.
 | Table | `sequel_blocks` |
 | API | `/api/v1/blocks` |
 
-Seed data includes Mortar and Vigil as registry rows. Mortar is the only Sequel
-library used by runtime code.
+Seed data includes Mortar and Vigil as registry rows. Mortar is the published
+Sequel library used by registry code; the local payments module has its own
+programmatic consumer described below.
 
 ## Package Structure
 
@@ -91,3 +97,32 @@ serialized directly by controllers.
 Docker Compose starts PostgreSQL 16 and the Spring Boot app. `schema.sql` creates
 `sequel_blocks`, and `data.sql` seeds Mortar and Vigil. Testcontainers verifies
 the same PostgreSQL behavior in integration tests.
+
+## Embedded Payments Consumer
+
+The registry remains the public HTTP context. The application also depends on
+`:payments`, an experimental Java library with neutral domain/application
+packages and concrete Stripe/PostgreSQL adapters. `CheckoutService` is a
+programmatic application consumer; no payment controller is registered.
+
+The application owns price, authorized tenant identity, redirects and receiver
+business rules. The library owns reference/event/effect coordination. Stripe
+integration uses the injected official client; PostgreSQL integration accepts
+the application-managed DataSource. Domain and application packages in the
+library import no Stripe, SQL or concrete adapter types, enforced by check.
+
+Creation returns a hosted session and stores its reference before return to the
+consumer. A later verified Checkout event can attach PaymentIntent atomically.
+Account-scoped uniqueness rejects conflicting links. Processed events and a
+pending effect commit together. The stable effect key supports receiver-side
+idempotency after success-before-acknowledgment crashes.
+
+The old test-only value, Stripe adapter and database fixture were promoted into
+the library rather than retained as duplicate implementations. Receiver and
+crash drivers remain test-only; child processes load the module implementation.
+Integration tests exercise official SDK HTTP serialization against a local
+server and real PostgreSQL 16, including delayed and conflicting events.
+
+See payments/README.md for fresh-schema initialization, synchronous-delivery
+limits, retry retention limits and remaining production work. No public API
+compatibility or multi-provider release guarantee has been made.

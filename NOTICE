@@ -2,3 +2,7 @@ Sequel Backend Demo
 Copyright 2026 Sequel
 
 This product includes software developed by Sequel.
+
+The experimental cash evaluation includes pgledger SQL, copyright 2025 Paul
+Gross (MIT), and pgsql-ulid helpers, copyright 2021 Scoville (BSD-3-Clause).
+Their full notices are retained in app/src/main/resources/db/cash/pgledger.
