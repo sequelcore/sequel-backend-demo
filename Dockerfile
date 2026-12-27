@@ -1,4 +1,4 @@
-FROM eclipse-temurin:21-jdk AS build
+FROM eclipse-temurin:25-jdk AS build
 
 WORKDIR /workspace
 COPY gradle gradle
@@ -8,7 +8,7 @@ COPY build.gradle.kts build.gradle.kts
 COPY app app
 RUN chmod +x ./gradlew && ./gradlew :app:bootJar --no-daemon
 
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:25-jre
 
 WORKDIR /app
 COPY --from=build /workspace/app/build/libs/app-*.jar app.jar
